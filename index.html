@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotizador · ENEON Creative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --ink:#080808;--ink2:#0f0f0f;--ink3:#161616;--line:#1e1e1e;--line2:#2a2a2a;
+  --ash:#666660;--ash2:#444440;--paper:#F0EDE6;--fire:#FF4400;--fire2:#FF7020;
+  --neon:#00F5C4;--neon2:#00FFAA;--gold:#C8A96E;--green:#00C875;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.03;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+input,select,button,textarea{font-family:inherit}
+input:focus,select:focus,button:focus{outline:none}
+.shell{display:grid;grid-template-columns:1fr 400px;min-height:100dvh}
+.left{position:relative;padding:44px 52px 80px;overflow-y:auto}
+.left::before{content:'';position:absolute;top:0;left:0;width:400px;height:400px;background:radial-gradient(circle at 0 0,rgba(255,68,0,.07) 0%,transparent 70%);pointer-events:none}
+.right{position:sticky;top:0;height:100dvh;background:var(--ink2);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:48px 40px}
+.hdr{margin-bottom:48px}
+.hdr-brand{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:6px;text-transform:uppercase;color:var(--ash);margin-bottom:8px}
+.hdr-title{font-family:'DM Sans',sans-serif;font-size:28px;font-weight:300;color:var(--paper);line-height:1.2}
+.hdr-title strong{font-weight:600}
+.sec{border-top:1px solid var(--line);padding:36px 0 40px;animation:fadeUp .6s var(--ease) both}
+.sec:nth-child(1){animation-delay:0.04s}.sec:nth-child(2){animation-delay:0.10s}.sec:nth-child(3){animation-delay:0.16s}.sec:nth-child(4){animation-delay:0.22s}.sec:nth-child(5){animation-delay:0.28s}.sec:nth-child(6){animation-delay:0.34s}.sec:nth-child(7){animation-delay:0.40s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.sec-lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:3px;color:var(--ash);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--line)}
+.sec-lbl span{font-family:'DM Mono',monospace;font-size:10px;color:var(--ash2)}
+.pc-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.pc-row::-webkit-scrollbar{display:none}
+.pc{flex:0 0 188px;background:var(--ink3);border:1px solid var(--line);border-radius:10px;padding:20px 18px;cursor:pointer;transition:all .25s var(--ease);position:relative;user-select:none}
+.pc:hover{border-color:var(--line2);background:#1a1a1a}
+.pc.on{border-color:var(--fire);background:#160600}
+.pc.on .pc-badge{opacity:1;transform:scale(1)}
+.pc.on .pc-name{color:var(--fire)}
+.pc-badge{position:absolute;top:10px;right:10px;width:22px;height:22px;background:var(--fire);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;opacity:0;transform:scale(0.5);transition:all .25s var(--ease)}
+.pc-icon{font-size:28px;margin-bottom:10px;display:block}
+.pc-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--paper);transition:color .2s;margin-bottom:6px}
+.pc-desc{font-size:12px;color:var(--ash);line-height:1.4}
+.det-wrap{background:#050d08;border:1px solid #0e2018;border-radius:12px;padding:24px}
+.det-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.det-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--neon);display:flex;align-items:center;gap:6px}
+.det-badge::before{content:'';width:6px;height:6px;background:var(--neon);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.det-hint{font-size:12px;color:var(--ash);margin-bottom:18px;line-height:1.5}
+.drop{background:#030805;border:2px dashed #0e2018;border-radius:10px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .25s var(--ease)}
+.drop:hover,.drop.drag{border-color:rgba(0,245,196,.3);background:#051a0e}
+.drop-icon{font-size:36px;margin-bottom:8px;opacity:.5}
+.drop-txt{font-size:13px;color:var(--ash);margin-bottom:4px}
+.drop-sub{font-size:11px;color:var(--ash2)}
+.drop input{display:none}
+.det-canvas-area{display:none;margin-top:18px}
+.det-canvas-area.on{display:block}
+.canvas-wrap{position:relative;display:inline-block;width:100%;border-radius:8px;overflow:hidden}
+#det-canvas{display:block;width:100%;border-radius:8px}
+#glow-layer{position:absolute;inset:0;pointer-events:none;border-radius:8px;animation:glowPulse 2.8s ease-in-out infinite}
+#glow-layer::after{content:'';position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,rgba(0,245,196,0) 0%,rgba(0,245,196,.04) 40%,rgba(255,170,0,.04) 60%,rgba(0,245,196,0) 100%);animation:shimmer 3.5s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{box-shadow:inset 0 0 40px rgba(0,245,196,.22),inset 0 0 80px rgba(0,245,196,.10),0 0 30px rgba(0,245,196,.18)}50%{box-shadow:inset 0 0 60px rgba(0,245,196,.35),inset 0 0 120px rgba(0,245,196,.18),0 0 50px rgba(0,245,196,.30)}}
+@keyframes shimmer{0%,100%{opacity:.6}50%{opacity:1}}
+.det-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.det-m{background:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:center}
+.det-m-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--neon)}
+.det-m-lbl{font-size:10px;color:var(--ash);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.det-ctrls{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.det-ctrl-row{display:flex;align-items:center;gap:12px}
+.det-ctrl-row label{font-size:12px;color:var(--ash);white-space:nowrap;min-width:100px}
+.det-ctrl-row select,.det-ctrl-row input[type="range"]{flex:1}
+.det-ctrl-row select{background:var(--ink3);border:1px solid var(--line);color:var(--paper);padding:6px 10px;border-radius:6px;font-size:13px}
+.det-ctrl-row input[type="range"]{-webkit-appearance:none;appearance:none;height:4px;background:var(--line2);border-radius:2px;cursor:pointer}
+.det-ctrl-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--neon);border-radius:50%;cursor:pointer}
+.det-range-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--neon);min-width:40px;text-align:right}
+.det-btns{display:flex;gap:10px;margin-top:16px}
+.det-btn{flex:1;padding:12px 16px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s var(--ease)}
+.det-btn-apply{background:rgba(0,245,196,.12);color:var(--neon);border:1px solid rgba(0,245,196,.25)}
+.det-btn-apply:hover{background:rgba(0,245,196,.2)}
+.det-btn-apply.applied{background:rgba(0,200,117,.15);color:var(--green);border-color:rgba(0,200,117,.3)}
+.det-btn-clear{background:var(--ink3);color:var(--ash);border:1px solid var(--line);flex:0 0 auto;padding:12px 20px}
+.det-btn-clear:hover{border-color:var(--line2);color:var(--paper)}
+.dim-row{display:flex;align-items:center;gap:16px}
+.dim-field{flex:1;position:relative}
+.dim-input{width:100%;font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;background:var(--ink3);border:1px solid var(--line);border-radius:10px;color:var(--paper);padding:16px 50px 16px 20px;transition:all .25s var(--ease)}
+.dim-input:focus{border-color:var(--fire)}
+.dim-input.auto-filled{border-color:var(--neon)!important;background:rgba(0,245,196,.04)!important;color:var(--neon)!important}
+.dim-suffix{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ash);pointer-events:none}
+.dim-x{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--ash2);flex:0 0 auto}
+.dim-live{margin-top:12px;font-family:'DM Mono',monospace;font-size:13px;color:var(--ash2);transition:color .25s}
+.dim-live.has{color:var(--neon)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:10px 18px;background:var(--ink3);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ash);cursor:pointer;transition:all .2s var(--ease);user-select:none}
+.chip:hover{border-color:var(--line2);color:var(--paper)}
+.chip.on{border-color:var(--fire);background:#160600;color:var(--fire)}
+.chip.auto{border-color:var(--neon)!important;background:rgba(0,245,196,.06)!important;color:var(--neon)!important}
+.auto-badge{display:none;font-family:'DM Mono',monospace;font-size:10px;color:var(--neon);margin-left:8px}
+.auto-badge.vis{display:inline}
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.param-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash);margin-bottom:6px}
+.param-input{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:12px 14px;font-size:14px;font-family:'DM Mono',monospace;transition:all .25s var(--ease)}
+.param-input:focus{border-color:var(--fire)}
+.param-input.auto-filled{border-color:var(--neon)!important;background:rgba(0,245,196,.04)!important;color:var(--neon)!important}
+.cond{display:none}.cond.on{display:block}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contact-grid .full{grid-column:1/-1}
+.contact-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash);margin-bottom:6px}
+.contact-input{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:12px 14px;font-size:14px;transition:all .25s var(--ease)}
+.contact-input:focus{border-color:var(--fire)}
+.rp-logo{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:8px;color:#1a1a1a;margin-bottom:32px;user-select:none}
+.rp-prod{display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--ash);margin-bottom:24px;opacity:0;transition:opacity .3s var(--ease)}
+.rp-prod.vis{opacity:1}
+.rp-prod-dot{width:8px;height:8px;background:var(--fire);border-radius:50%}
+.rp-lbl{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--ash);margin-bottom:8px}
+#rp-price{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:3px;color:var(--ash2);line-height:1;margin-bottom:8px;transition:color .3s var(--ease)}
+#rp-price.has{color:var(--fire)}
+#rp-price.flash{animation:priceFlash .5s var(--ease)}
+@keyframes priceFlash{0%{color:var(--neon)}100%{color:var(--fire)}}
+.rp-note{font-size:11px;color:var(--ash2);margin-bottom:36px}
+.rp-checks{display:flex;flex-direction:column;gap:12px;margin-bottom:36px}
+.rp-chk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ash2);transition:color .25s}
+.rp-chk.done{color:var(--paper)}
+.rp-chk-circle{width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;color:var(--ash2);transition:all .25s var(--ease);flex:0 0 24px}
+.rp-chk.done .rp-chk-circle{border-color:var(--fire);background:var(--fire);color:#fff}
+.rp-cta{width:100%;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;background:var(--fire);color:#fff;border:none;border-radius:10px;padding:18px;cursor:pointer;transition:all .25s var(--ease);text-transform:uppercase}
+.rp-cta:hover:not(:disabled){background:var(--fire2)}
+.rp-cta:disabled{opacity:.35;cursor:not-allowed}
+.rp-wa{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--ash);text-decoration:none;transition:color .2s}
+.rp-wa:hover{color:var(--paper)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.modal-overlay.on{display:flex}
+.modal{background:var(--ink2);border:1px solid var(--line);border-radius:16px;width:100%;max-width:520px;overflow:hidden;animation:modalIn .4s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-hero{background:linear-gradient(180deg,#140500 0%,var(--ink2) 100%);padding:40px 32px 32px;text-align:center;position:relative}
+.modal-hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:300px;height:200px;background:radial-gradient(circle,rgba(255,68,0,.12) 0%,transparent 70%);pointer-events:none}
+.modal-check{width:56px;height:56px;background:var(--fire);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px;color:#fff;margin-bottom:16px;box-shadow:0 0 40px rgba(255,68,0,.3)}
+.modal-prod{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--ash);margin-bottom:8px}
+.modal-price{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:3px;color:var(--fire);line-height:1;margin-bottom:8px}
+.modal-sub{font-size:12px;color:var(--ash)}
+.modal-body{padding:28px 32px 32px}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.modal-cell-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash);margin-bottom:2px}
+.modal-cell-val{font-size:14px;color:var(--paper)}
+.modal-btns{display:flex;flex-direction:column;gap:10px}
+.modal-btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;transition:background .2s}
+.modal-btn-wa:hover{background:#1fba59}
+.modal-btn-pdf{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,68,0,.12);color:var(--fire);border:1px solid rgba(255,68,0,.25);border-radius:10px;padding:14px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.modal-btn-pdf:hover{background:rgba(255,68,0,.2)}
+.modal-btn-reset{background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ash);font-size:13px;cursor:pointer;transition:all .2s}
+.modal-btn-reset:hover{border-color:var(--line2);color:var(--paper)}
+.loader-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center}
+.loader-overlay.on{display:flex}
+.loader-spinner{width:40px;height:40px;border:3px solid var(--line2);border-top-color:var(--fire);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.left{padding:28px 20px 140px}.right{position:fixed;bottom:0;left:0;right:0;height:auto;border-left:none;border-top:1px solid var(--line);padding:16px 20px;z-index:100;flex-direction:row;align-items:center;gap:16px}.rp-logo,.rp-checks,.rp-wa,.rp-note{display:none}.rp-prod{margin-bottom:0}.rp-lbl{display:none}#rp-price{font-size:32px;margin-bottom:0}.rp-cta{width:auto;padding:14px 28px;font-size:16px;flex:0 0 auto}.rp-left-mob{flex:1}}
+@media(max-width:500px){.param-grid,.contact-grid{grid-template-columns:1fr}.contact-grid .full{grid-column:1}.det-metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="left">
+<div class="hdr">
+<div class="hdr-brand">ENEON Creative</div>
+<div class="hdr-title"><strong>Cotizador</strong> de Avisos Luminosos</div>
+</div>
+<div class="sec">
+<div class="sec-lbl"><span>01</span> Línea de Producto</div>
+<div class="pc-row">
+<div class="pc" onclick="selProd('solidlux',this)"><div class="pc-badge">✓</div><span class="pc-icon">💡</span><div class="pc-name">SOLIDlux</div><div class="pc-desc">Letra maciza iluminada. Acrílico 10mm + luz perimetral COB.</div></div>
+<div class="pc" onclick="selProd('boldlux',this)"><div class="pc-badge">✓</div><span class="pc-icon">🔳</span><div class="pc-name">BOLDlux</div><div class="pc-desc">Cantonera 3D acrílico. Alta profundidad volumétrica.</div></div>
+<div class="pc" onclick="selProd('3dprintlux',this)"><div class="pc-badge">✓</div><span class="pc-icon">🖨</span><div class="pc-name">3DPRINTlux</div><div class="pc-desc">Impresión 3D PETG. Precisión + LED integrado.</div></div>
+<div class="pc" onclick="selProd('easybox',this)"><div class="pc-badge">✓</div><span class="pc-icon">📦</span><div class="pc-name">EASYBOX</div><div class="pc-desc">Caja de luz tela tensada. Retroiluminación LED.</div></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-lbl"><span>02</span> Smart Detector <span style="color:var(--ash2)">(Opcional)</span></div>
+<div class="det-wrap">
+<div class="det-hdr"><div class="det-badge">✦ Smart Detector</div></div>
+<div class="det-hint">Sube la imagen de tu diseño y el detector calculará automáticamente el perímetro, dimensiones y cantidad de letras.</div>
+<div class="drop" id="drop" onclick="$('det-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');loadDetFile(event.dataTransfer.files[0])">
+<div class="drop-icon">📐</div>
+<div class="drop-txt">Arrastra tu imagen aquí o haz clic para seleccionar</div>
+<div class="drop-sub">Usa fondo blanco o transparente para mejor precisión</div>
+<input type="file" id="det-file" accept="image/*" onchange="loadDetFile(this.files[0])">
+</div>
+<div class="det-canvas-area" id="det-canvas-area">
+<div class="canvas-wrap"><canvas id="det-canvas"></canvas><div id="glow-layer"></div></div>
+<div class="det-metrics">
+<div class="det-m"><div class="det-m-val" id="dm-w">—</div><div class="det-m-lbl">Ancho (cm)</div></div>
+<div class="det-m"><div class="det-m-val" id="dm-h">—</div><div class="det-m-lbl">Alto (cm)</div></div>
+<div class="det-m"><div class="det-m-val" id="dm-p">—</div><div class="det-m-lbl">Perímetro (cm)</div></div>
+<div class="det-m"><div class="det-m-val" id="dm-l">—</div><div class="det-m-lbl">Letras (unid.)</div></div>
+</div>
+<div class="det-ctrls">
+<div class="det-ctrl-row"><label>Escalar por</label><select id="det-scale-by" onchange="runDetector()"><option value="width">Ancho</option><option value="height">Alto</option></select></div>
+<div class="det-ctrl-row"><label>Medida real</label><input type="range" id="det-measure" min="5" max="500" value="100" oninput="$('det-measure-val').textContent=this.value+'cm';runDetector()"><div class="det-range-val" id="det-measure-val">100cm</div></div>
+<div class="det-ctrl-row"><label>Sensibilidad</label><input type="range" id="det-thresh" min="10" max="245" value="80" oninput="$('det-thresh-val').textContent=this.value;runDetector()"><div class="det-range-val" id="det-thresh-val">80</div></div>
+</div>
+<div class="det-btns">
+<button class="det-btn det-btn-apply" id="det-apply" onclick="applyDetector()">✦ Aplicar al formulario</button>
+<button class="det-btn det-btn-clear" onclick="resetDetector()">✕ Limpiar</button>
+</div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-lbl"><span>03</span> Dimensiones Totales</div>
+<div class="dim-row">
+<div class="dim-field"><input type="number" id="ancho" class="dim-input" placeholder="Ancho" min="1" oninput="onDim()"><span class="dim-suffix">cm</span></div>
+<span class="dim-x">×</span>
+<div class="dim-field"><input type="number" id="alto" class="dim-input" placeholder="Alto" min="1" oninput="onDim()"><span class="dim-suffix">cm</span></div>
+</div>
+<div class="dim-live" id="dim-live"></div>
+</div>
+<div class="sec cond" id="sec-letras">
+<div class="sec-lbl"><span>04</span> Parámetros del Aviso</div>
+<div class="param-grid">
+<div class="param-field"><label>Perímetro estimado (cm)</label><input type="number" id="perimetro" class="param-input" placeholder="0" min="1" oninput="checkReady();liveCalc()"></div>
+<div class="param-field"><label>Cantidad de letras</label><input type="number" id="num-letras" class="param-input" placeholder="0" min="1" oninput="checkReady();liveCalc()"></div>
+</div>
+<input type="hidden" id="tam-letras" value="">
+<div style="margin-top:18px">
+<label style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash)">Tamaño de letras <span class="auto-badge" id="auto-badge-tam">✦ detectado automáticamente</span></label>
+<div class="chips" id="chips-tam">
+<div class="chip" onclick="setChip('tam-letras','10',this,'chips-tam')">10 cm</div>
+<div class="chip" onclick="setChip('tam-letras','15-20',this,'chips-tam')">15–20 cm</div>
+<div class="chip" onclick="setChip('tam-letras','20-40',this,'chips-tam')">20–40 cm</div>
+<div class="chip" onclick="setChip('tam-letras','40-60',this,'chips-tam')">40–60 cm</div>
+<div class="chip" onclick="setChip('tam-letras','60-80',this,'chips-tam')">60–80 cm</div>
+</div>
+</div>
+<div class="cond" id="cond-tipo"><input type="hidden" id="tipo-aviso" value=""><div style="margin-top:18px">
+<label style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash)">Tipo de aviso</label>
+<div class="chips" id="chips-tipo">
+<div class="chip" onclick="setChip('tipo-aviso','A',this,'chips-tipo')">Tipo A · 10+3mm</div>
+<div class="chip" onclick="setChip('tipo-aviso','B',this,'chips-tipo')">Tipo B · 10+10mm</div>
+<div class="chip" onclick="setChip('tipo-aviso','C',this,'chips-tipo')">Tipo C · 10+10+3mm</div>
+</div></div></div>
+<div class="cond" id="cond-dific"><input type="hidden" id="dificultad" value=""><div style="margin-top:18px">
+<label style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash)">Dificultad cantonera</label>
+<div class="chips" id="chips-dific">
+<div class="chip" onclick="setChip('dificultad','recta',this,'chips-dific')">Letra recta</div>
+<div class="chip" onclick="setChip('dificultad','curva',this,'chips-dific')">Curva-recta</div>
+<div class="chip" onclick="setChip('dificultad','cursiva',this,'chips-dific')">Cursiva</div>
+<div class="chip" onclick="setChip('dificultad','isotipo',this,'chips-dific')">Isotipo</div>
+</div></div></div>
+</div>
+<div class="sec cond" id="sec-easybox">
+<div class="sec-lbl"><span>04</span> Parámetros EASYBOX</div>
+<div class="param-field" style="max-width:300px">
+<label style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ash)">Perímetro del marco (cm)</label>
+<input type="number" id="perimetro-easy" class="param-input" placeholder="0" min="1" oninput="checkReady();liveCalc()">
+</div>
+</div>
+<div class="sec">
+<div class="sec-lbl"><span>05</span> Datos del Proyecto</div>
+<div class="contact-grid">
+<div class="contact-field"><label>Nombre del proyecto *</label><input type="text" id="proyecto" class="contact-input" placeholder="Ej: Aviso fachada local" oninput="checkReady()"></div>
+<div class="contact-field"><label>Empresa / Marca</label><input type="text" id="empresa" class="contact-input" placeholder="Opcional"></div>
+<div class="contact-field"><label>Tu nombre *</label><input type="text" id="nombre" class="contact-input" placeholder="Nombre completo" oninput="checkReady()"></div>
+<div class="contact-field"><label>WhatsApp *</label><input type="tel" id="telefono" class="contact-input" placeholder="300 123 4567" oninput="checkReady()"></div>
+<div class="contact-field full"><label>Correo electrónico *</label><input type="email" id="email" class="contact-input" placeholder="tu@email.com" oninput="checkReady()"></div>
+</div>
+</div>
+</div>
+<div class="right">
+<div class="rp-left-mob">
+<div class="rp-logo">ENEON</div>
+<div class="rp-prod" id="rp-prod"><div class="rp-prod-dot"></div><span id="rp-prod-name"></span></div>
+<div class="rp-lbl">Precio estimado</div>
+<div id="rp-price">$ —</div>
+<div class="rp-note">Sin IVA · Se actualiza en tiempo real</div>
+</div>
+<div class="rp-checks">
+<div class="rp-chk" id="chk-prod"><div class="rp-chk-circle">1</div>Tipo de aviso</div>
+<div class="rp-chk" id="chk-dims"><div class="rp-chk-circle">2</div>Dimensiones</div>
+<div class="rp-chk" id="chk-params"><div class="rp-chk-circle">3</div>Parámetros del aviso</div>
+<div class="rp-chk" id="chk-contact"><div class="rp-chk-circle">4</div>Datos de contacto</div>
+</div>
+<button class="rp-cta" id="rp-cta" disabled onclick="cotizar()">Obtener cotización</button>
+<a class="rp-wa" href="https://wa.me/573044258180" target="_blank">Hablar con un asesor →</a>
+</div>
+</div>
+<div class="loader-overlay" id="loader"><div class="loader-spinner"></div></div>
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const gV=id=>parseFloat($(id).value)||0;
+const gS=id=>($(id).value||'').trim();
+function fCOP(v){return '$ '+Math.round(v).toLocaleString('es-CO')}
+const pNames={solidlux:'SOLIDlux',boldlux:'BOLDlux','3dprintlux':'3DPRINTlux',easybox:'EASYBOX'};
+
+/* ── Product Reference Texts for PDF ── */
+const pRefTexts={
+solidlux:{titulo:'Referencia SOLIDlux',intro:'La linea SOLIDlux combina tecnologia de impresion inversa con iluminacion perimetral de alta gama para marcas que buscan un acabado arquitectonico y sobrio.',puntos:[['Luz Continua (Halo LED COB)','Iluminacion retroiluminada sin "puntos" visibles. Crea un efecto de aura suave y homogeneo. (Incluye fuente 12V).'],['Colores Vibrantes','Impresion en espejo por la cara posterior con bloqueo total. Colores solidos y opacidad perfecta en grises.'],['Acabado Estructural','Corte laser/router con cantos mate. Este acabado resalta el volumen de las piezas bajo la luz.'],['Instalacion Limpia','Sistema de espaldar para ocultar cables, cintas industriales 3M VHB y plantilla a escala real para un montaje milimetrico.']]},
+boldlux:{titulo:'Referencia BOLDlux',intro:'La linea BOLDlux ofrece letras con profundidad volumetrica mediante cantonera acrilica de alta precision, creando un aviso 3D con presencia imponente.',puntos:[['Profundidad 3D Real','Cantonera acrilica de alta precision que genera un volumen tridimensional autentico visible desde multiples angulos.'],['Iluminacion COB Perimetral','Cinta LED COB continua que crea un halo de luz uniforme alrededor de cada letra.'],['Acabado Premium','Doble capa de acrilico frontal con acabado mate o brillante segun preferencia del cliente.'],['Montaje Profesional','Sistema de instalacion con espaldar metalico, plantilla de montaje y cableado oculto.']]},
+'3dprintlux':{titulo:'Referencia 3DPRINTlux',intro:'La linea 3DPRINTlux utiliza impresion 3D en PETG para lograr formas complejas con precision milimetrica e iluminacion LED integrada.',puntos:[['Precision Milimetrica','Impresion 3D en PETG con tolerancias inferiores a 0.5mm. Ideal para isotipos y formas organicas.'],['LED Integrado','Canales internos disenados para alojar cinta LED COB, logrando iluminacion uniforme sin ensambles externos.'],['Material Duradero','PETG resistente a UV, humedad y condiciones de intemperie. No amarillea con el tiempo.'],['Formas Ilimitadas','Sin restricciones de angulos o curvas. Tipografias cursivas e isotipos complejos sin sobrecostos.']]},
+easybox:{titulo:'Referencia EASYBOX',intro:'La linea EASYBOX ofrece cajas de luz con estructura metalica y tela tensada retroiluminada, ideal para avisos de gran formato y alta visibilidad.',puntos:[['Estructura Rigida','Marco metalico con acabado en pintura electrostatica. Resistente a vientos y condiciones exteriores.'],['Tela Tensada HD','Tela sublimada de alta resolucion con sistema de tension perimetral. Facil de reemplazar para actualizaciones de imagen.'],['Retroiluminacion LED','Modulos LED de alto brillo distribuidos uniformemente. Consumo eficiente y larga vida util.'],['Facil Mantenimiento','Panel frontal desmontable para acceso rapido a modulos LED y cambio de tela sin herramientas especiales.']]}
+};
+
+let prod=null,lastPrecio=0,detImg=null,detBin=null,detW=0,detH=0,uploadedImageDataURL=null;
+
+function selProd(val,el){
+prod=val;document.querySelectorAll('.pc').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+$('rp-prod').classList.add('vis');$('rp-prod-name').textContent=pNames[val];
+const isL=['solidlux','boldlux','3dprintlux'].includes(val);
+$('sec-letras').classList.toggle('on',isL);$('sec-easybox').classList.toggle('on',val==='easybox');
+$('cond-tipo').classList.toggle('on',val==='solidlux');
+$('cond-dific').classList.toggle('on',val==='boldlux'||val==='3dprintlux');
+setChk('chk-prod',true);checkReady();liveCalc();}
+
+function setChip(hid,val,el,grp){
+$(hid).value=val;$(grp).querySelectorAll('.chip').forEach(c=>{c.classList.remove('on','auto')});
+el.classList.add('on');checkReady();liveCalc();}
+
+function onDim(){
+const w=gV('ancho'),h=gV('alto'),dl=$('dim-live');
+if(w>0&&h>0){dl.innerHTML='Área: '+(w*h).toLocaleString('es-CO')+' cm² · Lado mayor: '+Math.max(w,h)+' cm';dl.classList.add('has')}
+else{dl.innerHTML='';dl.classList.remove('has')}
+setChk('chk-dims',w>0&&h>0);checkReady();liveCalc();}
+
+function setChk(id,done){
+const el=$(id);el.classList.toggle('done',done);
+const c=el.querySelector('.rp-chk-circle');
+if(done)c.textContent='✓';
+else{const i=['chk-prod','chk-dims','chk-params','chk-contact'].indexOf(id);c.textContent=i+1;}}
+
+function checkReady(){
+setChk('chk-prod',!!prod);
+const w=gV('ancho'),h=gV('alto');setChk('chk-dims',w>0&&h>0);
+let po=false;
+if(prod==='easybox')po=gV('perimetro-easy')>0;
+else if(prod){po=gV('perimetro')>0&&gV('num-letras')>0&&gS('tam-letras')!=='';
+if(prod==='solidlux')po=po&&gS('tipo-aviso')!=='';
+if(prod==='boldlux'||prod==='3dprintlux')po=po&&gS('dificultad')!=='';}
+setChk('chk-params',po);
+const co=gS('nombre')!==''&&gS('telefono')!==''&&/\S+@\S+\.\S+/.test(gS('email'))&&gS('proyecto')!=='';
+setChk('chk-contact',co);
+const ok=!!prod&&w>0&&h>0&&po&&co;$('rp-cta').disabled=!ok;return ok;}
+
+function datosMinimosCompletos(){
+if(!prod)return false;const w=gV('ancho'),h=gV('alto');
+if(w<=0||h<=0)return false;
+if(prod==='easybox')return gV('perimetro-easy')>0;
+if(gV('perimetro')<=0||gV('num-letras')<=0||gS('tam-letras')==='')return false;
+if(prod==='solidlux'&&gS('tipo-aviso')==='')return false;
+if((prod==='boldlux'||prod==='3dprintlux')&&gS('dificultad')==='')return false;
+return true;}
+
+let calcTimer=null;
+function liveCalc(){
+if(!datosMinimosCompletos()){$('rp-price').textContent='$ —';$('rp-price').classList.remove('has');lastPrecio=0;return}
+clearTimeout(calcTimer);calcTimer=setTimeout(async()=>{
+const data=await fetchPrecio();if(!data)return;
+const pd=$('rp-price'),np=fCOP(data.precio);
+if(pd.textContent!==np){pd.textContent=np;pd.classList.add('has','flash');setTimeout(()=>pd.classList.remove('flash'),600)}
+lastPrecio=data.precio;},300);}
+
+async function fetchPrecio(){
+const body={producto:prod,ancho:gV('ancho'),alto:gV('alto'),perimetro:gV('perimetro'),numLetras:gV('num-letras'),tam:gS('tam-letras'),tipoAviso:gS('tipo-aviso'),dificultad:gS('dificultad'),perimetroEasy:gV('perimetro-easy'),nombre:gS('nombre'),empresa:gS('empresa'),email:gS('email'),telefono:gS('telefono'),proyecto:gS('proyecto')};
+try{const res=await fetch('/.netlify/functions/cotizar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(!res.ok)return null;return await res.json()}catch(e){console.error('fetchPrecio:',e);return null}}
+
+async function cotizar(){
+if(!checkReady())return;$('loader').classList.add('on');
+try{const data=await fetchPrecio();if(!data){$('loader').classList.remove('on');return}
+lastPrecio=data.precio;setTimeout(()=>{$('loader').classList.remove('on');showModal(lastPrecio)},800)}
+catch(e){$('loader').classList.remove('on');console.error(e)}}
+
+function showModal(precio){
+const pL=pNames[prod]||prod,dims=gV('ancho')+' × '+gV('alto')+' cm';
+const n=gS('nombre'),emp=gS('empresa'),proy=gS('proyecto'),tel=gS('telefono'),em=gS('email');
+const waMsg=encodeURIComponent('Hola ENEON 👋 Acabo de cotizar *'+proy+'* — '+pL+', '+gV('ancho')+'×'+gV('alto')+' cm. Mi cotización fue *'+fCOP(precio)+'* (sin IVA). ¿Podemos confirmar?');
+$('modal').innerHTML='<div class="modal-hero"><div class="modal-check">✓</div><div class="modal-prod">'+pL+'</div><div class="modal-price">'+fCOP(precio)+'</div><div class="modal-sub">Precio estimado · No incluye IVA</div></div><div class="modal-body"><div class="modal-grid"><div><div class="modal-cell-lbl">Proyecto</div><div class="modal-cell-val">'+proy+'</div></div><div><div class="modal-cell-lbl">Cliente</div><div class="modal-cell-val">'+n+(emp?' · '+emp:'')+'</div></div><div><div class="modal-cell-lbl">WhatsApp</div><div class="modal-cell-val">'+tel+'</div></div><div><div class="modal-cell-lbl">Email</div><div class="modal-cell-val">'+em+'</div></div><div><div class="modal-cell-lbl">Dimensiones</div><div class="modal-cell-val">'+dims+'</div></div><div><div class="modal-cell-lbl">Línea</div><div class="modal-cell-val">'+pL+'</div></div></div><div class="modal-btns"><a class="modal-btn-wa" href="https://wa.me/573044258180?text='+waMsg+'" target="_blank">💬 Confirmar por WhatsApp</a><button class="modal-btn-pdf" onclick="generatePDF()">📄 Descargar cotización PDF</button><button class="modal-btn-reset" onclick="resetAll()">↺ Nueva cotización</button></div></div>';
+$('modal-overlay').classList.add('on');}
+
+function resetAll(){
+$('modal-overlay').classList.remove('on');prod=null;lastPrecio=0;
+document.querySelectorAll('.pc').forEach(c=>c.classList.remove('on'));
+$('rp-prod').classList.remove('vis');$('rp-price').textContent='$ —';$('rp-price').classList.remove('has');
+['ancho','alto','perimetro','num-letras','perimetro-easy','proyecto','empresa','nombre','telefono','email'].forEach(id=>$(id).value='');
+['tam-letras','tipo-aviso','dificultad'].forEach(id=>$(id).value='');
+document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on','auto'));
+$('sec-letras').classList.remove('on');$('sec-easybox').classList.remove('on');
+$('cond-tipo').classList.remove('on');$('cond-dific').classList.remove('on');
+$('dim-live').innerHTML='';$('dim-live').classList.remove('has');
+resetDetector();
+['chk-prod','chk-dims','chk-params','chk-contact'].forEach((id,i)=>{$(id).classList.remove('done');$(id).querySelector('.rp-chk-circle').textContent=i+1});
+$('rp-cta').disabled=true;uploadedImageDataURL=null;window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ── SMART DETECTOR ── */
+function loadDetFile(file){
+if(!file||!file.type.startsWith('image/'))return;
+const reader=new FileReader();reader.onload=e=>{
+uploadedImageDataURL=e.target.result;
+const img=new Image();img.onload=()=>{detImg=img;$('drop').style.display='none';$('det-canvas-area').classList.add('on');runDetector()};
+img.src=e.target.result};reader.readAsDataURL(file);}
+
+function runDetector(){
+if(!detImg)return;const canvas=$('det-canvas'),ctx=canvas.getContext('2d'),maxW=680;
+let cw=detImg.width,ch=detImg.height;if(cw>maxW){ch=Math.round(ch*maxW/cw);cw=maxW}
+canvas.width=cw;canvas.height=ch;ctx.drawImage(detImg,0,0,cw,ch);
+const idata=ctx.getImageData(0,0,cw,ch),d=idata.data,thresh=parseInt($('det-thresh').value)||80;
+detW=cw;detH=ch;detBin=new Uint8Array(cw*ch);
+for(let i=0;i<cw*ch;i++){const off=i*4;if(d[off+3]<30){detBin[i]=0;continue}
+const gray=0.299*d[off]+0.587*d[off+1]+0.114*d[off+2];detBin[i]=gray<thresh?1:0}
+let minX=cw,maxX=0,minY=ch,maxY=0;
+for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(detBin[y*cw+x]){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+if(maxX<=minX||maxY<=minY)return;
+const bbW=maxX-minX,bbH=maxY-minY,measure=parseFloat($('det-measure').value)||100;
+const scaleBy=$('det-scale-by').value,scaleVal=scaleBy==='width'?measure/bbW:measure/bbH;
+let edgeCount=0;const edges=new Uint8Array(cw*ch);
+for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(!detBin[i])continue;
+const u=y>0?detBin[(y-1)*cw+x]:0,dn=y<ch-1?detBin[(y+1)*cw+x]:0,l=x>0?detBin[y*cw+(x-1)]:0,r=x<cw-1?detBin[y*cw+(x+1)]:0;
+if(!u||!dn||!l||!r){edges[i]=1;edgeCount++}}
+const perimR=Math.round(edgeCount*scaleVal),anchoR=Math.round(bbW*scaleVal),altoR=Math.round(bbH*scaleVal);
+const letterCount=countLetters(cw,ch,bbW,bbH);
+$('dm-w').textContent=anchoR;$('dm-h').textContent=altoR;$('dm-p').textContent=perimR;$('dm-l').textContent=letterCount;
+drawOverlay(ctx,cw,ch,d,edges,minX,maxX,minY,maxY,anchoR,altoR);
+canvas.dataset.anchoR=anchoR;canvas.dataset.altoR=altoR;canvas.dataset.perimR=perimR;canvas.dataset.letterCount=letterCount}
+
+function countLetters(w,h,bbW,bbH){
+const minArea=(bbW*bbH)*0.003,visited=new Uint8Array(w*h);let count=0;
+for(let i=0;i<w*h;i++){if(detBin[i]&&!visited[i]){
+const queue=[i];visited[i]=1;let area=0;
+while(queue.length){const cur=queue.shift();area++;const cx=cur%w,cy=(cur-cx)/w;
+const nb=[];if(cx>0)nb.push(cur-1);if(cx<w-1)nb.push(cur+1);if(cy>0)nb.push(cur-w);if(cy<h-1)nb.push(cur+w);
+for(const n of nb){if(detBin[n]&&!visited[n]){visited[n]=1;queue.push(n)}}}
+if(area>=minArea)count++}}return Math.max(1,count)}
+
+function drawOverlay(ctx,w,h,origData,edges,minX,maxX,minY,maxY,anchoR,altoR){
+const idata=ctx.getImageData(0,0,w,h),d=idata.data;
+for(let i=0;i<w*h;i++){if(!detBin[i]){const off=i*4;d[off]=Math.round(d[off]*.4);d[off+1]=Math.round(d[off+1]*.4);d[off+2]=Math.round(d[off+2]*.4)}}
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!edges[y*w+x])continue;
+for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=x+dx,ny=y+dy;if(nx<0||nx>=w||ny<0||ny>=h)continue;
+const dist=Math.sqrt(dx*dx+dy*dy);if(dist>2.5||dist===0)continue;const ni=ny*w+nx;if(edges[ni])continue;
+const alpha=(1-dist/2.5)*0.35,off=ni*4;d[off]=Math.min(255,d[off]+Math.round(255*alpha));d[off+1]=Math.min(255,d[off+1]+Math.round(100*alpha))}}
+for(let i=0;i<w*h;i++){if(edges[i]){const off=i*4;d[off]=0;d[off+1]=245;d[off+2]=196;d[off+3]=255}}
+ctx.putImageData(idata,0,0);
+ctx.setLineDash([8,8]);ctx.strokeStyle='#00F5C4';ctx.lineWidth=1.5;ctx.strokeRect(minX,minY,maxX-minX,maxY-minY);ctx.setLineDash([]);
+ctx.font='bold 11px "DM Mono",monospace';ctx.fillStyle='#00F5C4';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.textAlign='center';
+const lx=minX+(maxX-minX)/2;
+ctx.strokeText('↔ '+anchoR+' cm',lx,minY-12);ctx.fillText('↔ '+anchoR+' cm',lx,minY-12);
+ctx.strokeText(altoR+' cm ↕',lx,minY-1);ctx.fillText(altoR+' cm ↕',lx,minY-1)}
+
+function applyDetector(){
+const c=$('det-canvas'),aR=parseInt(c.dataset.anchoR)||0,hR=parseInt(c.dataset.altoR)||0;
+const pR=parseInt(c.dataset.perimR)||0,lC=parseInt(c.dataset.letterCount)||1;
+if(!aR||!hR)return;
+$('ancho').value=aR;$('alto').value=hR;$('perimetro').value=pR;$('perimetro-easy').value=pR;$('num-letras').value=lC;
+['ancho','alto','perimetro','perimetro-easy','num-letras'].forEach(id=>{$(id).classList.add('auto-filled');setTimeout(()=>$(id).classList.remove('auto-filled'),3000)});
+let tam;if(hR<=12)tam='10';else if(hR<=22)tam='15-20';else if(hR<=42)tam='20-40';else if(hR<=62)tam='40-60';else tam='60-80';
+$('tam-letras').value=tam;const tVals=['10','15-20','20-40','40-60','60-80'];
+$('chips-tam').querySelectorAll('.chip').forEach((c,i)=>{c.classList.remove('on','auto');if(tVals[i]===tam)c.classList.add('auto')});
+$('auto-badge-tam').classList.add('vis');setTimeout(()=>$('auto-badge-tam').classList.remove('vis'),5000);
+const btn=$('det-apply');btn.textContent='✓ ¡Aplicado!';btn.classList.add('applied');
+setTimeout(()=>{btn.textContent='✦ Aplicar al formulario';btn.classList.remove('applied')},2500);
+onDim();checkReady();liveCalc()}
+
+function resetDetector(){detImg=null;detBin=null;$('det-canvas-area').classList.remove('on');$('drop').style.display='';$('det-file').value='';
+['dm-w','dm-h','dm-p','dm-l'].forEach(id=>$(id).textContent='—');
+$('det-measure').value=100;$('det-measure-val').textContent='100cm';$('det-thresh').value=80;$('det-thresh-val').textContent='80';$('det-scale-by').value='width'}
+
+$('modal-overlay').addEventListener('click',e=>{if(e.target===$('modal-overlay'))$('modal-overlay').classList.remove('on')});
+
+/* ═══════════════════════════════════════════════════════
+   PDF GENERATOR — Replaces Canva Manual Process
+   ═══════════════════════════════════════════════════════ */
+function generatePDF(){
+const{jsPDF}=window.jspdf;
+const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+const W=210,H=297;
+function lerp(a,b,t){return a+(b-a)*t}
+
+/* 1. Gradient Background */
+const steps=300;
+for(let i=0;i<steps;i++){
+const t=i/steps,y=t*H,h=H/steps+0.1;
+let r,g,b;
+if(t<0.3){r=lerp(8,14,t/0.3);g=lerp(8,6,t/0.3);b=lerp(8,0,t/0.3)}
+else if(t<0.7){const t2=(t-0.3)/0.4;r=lerp(14,80,t2);g=lerp(6,30,t2);b=0}
+else{const t2=(t-0.7)/0.3;r=lerp(80,140,t2);g=lerp(30,55,t2);b=lerp(0,5,t2)}
+doc.setFillColor(Math.round(r),Math.round(g),Math.round(b));doc.rect(0,y,W,h,'F')}
+
+/* Radial glow */
+for(let i=20;i>0;i--){
+doc.setFillColor(255,100,0);doc.setGState(new doc.GState({opacity:0.008*i}));
+doc.ellipse(W/2,H*0.55,8*i,5*i,'F')}
+doc.setGState(new doc.GState({opacity:1}));
+
+/* 2. Header */
+const today=new Date();
+const dateStr=today.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(200,169,110);
+doc.text(dateStr,20,18);doc.text('VALIDA POR 15 DIAS',W-20,18,{align:'right'});
+
+/* 3. Title */
+doc.setFontSize(28);doc.setTextColor(240,237,230);
+doc.text('COTIZACION',W/2-30,40,{align:'right'});
+doc.setFillColor(255,68,0);doc.roundedRect(W/2-25,28,55,16,2,2,'F');
+doc.setTextColor(255,255,255);doc.setFontSize(28);doc.text('ENEON',W/2+2.5,40,{align:'center'});
+
+/* 4. Production */
+const proyecto=gS('proyecto').toUpperCase();
+const empresa=gS('empresa').toUpperCase();
+const nombre=gS('nombre').toUpperCase();
+const clienteLabel=empresa||nombre;
+doc.setTextColor(240,237,230);doc.setFontSize(16);doc.setFont('helvetica','bold');
+doc.text('PRODUCCION: '+clienteLabel,W/2,56,{align:'center'});
+
+/* 5. Divider */
+doc.setDrawColor(200,169,110);doc.setLineWidth(0.3);doc.line(20,62,W-20,62);
+
+/* 6. Image area (left) */
+const imgX=20,imgY=68,imgMaxW=75,imgMaxH=85;
+doc.setFillColor(20,20,20);doc.roundedRect(imgX,imgY,imgMaxW,imgMaxH,3,3,'F');
+doc.setDrawColor(50,50,50);doc.roundedRect(imgX,imgY,imgMaxW,imgMaxH,3,3,'S');
+if(uploadedImageDataURL){
+try{
+const tmpImg=new Image();tmpImg.src=uploadedImageDataURL;
+let iw=tmpImg.naturalWidth||400,ih=tmpImg.naturalHeight||400;
+const sc=Math.min(imgMaxW/iw,imgMaxH/ih)*0.85;
+const fw=iw*sc,fh=ih*sc;
+const fx=imgX+(imgMaxW-fw)/2,fy=imgY+(imgMaxH-fh)/2;
+doc.addImage(uploadedImageDataURL,'PNG',fx,fy,fw,fh);
+}catch(e){console.warn('Image embed error:',e)}}
+else{doc.setFontSize(10);doc.setTextColor(100,100,100);
+doc.text('Imagen del',imgX+imgMaxW/2,imgY+imgMaxH/2-4,{align:'center'});
+doc.text('proyecto',imgX+imgMaxW/2,imgY+imgMaxH/2+4,{align:'center'})}
+
+/* Dimension labels on image */
+doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(200,169,110);
+const dimW=gV('ancho'),dimH=gV('alto');
+doc.text((dimW*10)+' MM',imgX+imgMaxW/2,imgY+imgMaxH+5,{align:'center'});
+doc.text((dimH*10)+' MM',imgX-3,imgY+imgMaxH/2,{angle:90,align:'center'});
+
+/* 7. Specs (right of image) */
+const specX=105;let sy=72;
+const pLabel=pNames[prod]||prod;
+doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(240,237,230);
+doc.text(pLabel.toUpperCase()+' '+proyecto,specX,sy);sy+=10;
+
+const specs=[];
+specs.push('Dimension externa '+(dimW*10)+'x'+(dimH*10)+'mm');
+if(prod==='solidlux'){const tipo=gS('tipo-aviso');const em={A:'10+3mm',B:'10+10mm',C:'10+10+3mm'};specs.push('Espesor '+(em[tipo]||tipo));specs.push('Iluminacion: '+gV('num-letras')+' piezas')}
+else if(prod==='boldlux'||prod==='3dprintlux'){const dif=gS('dificultad');const dm={recta:'Recta',curva:'Curva-recta',cursiva:'Cursiva',isotipo:'Isotipo'};specs.push('Dificultad: '+(dm[dif]||dif));specs.push(gV('num-letras')+' letras/piezas')}
+else if(prod==='easybox'){specs.push('Perimetro marco: '+gV('perimetro-easy')+' cm');specs.push('Tela tensada HD + retroiluminacion LED')}
+specs.push('Valor '+fCOP(lastPrecio)+' + IVA');
+
+doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(220,215,205);
+specs.forEach(s=>{doc.setFillColor(200,169,110);doc.circle(specX+1.5,sy-1,1,'F');doc.text(s,specX+6,sy);sy+=7});
+
+/* 8. Reference Section */
+const ref=pRefTexts[prod];
+if(ref){
+let ry=Math.max(sy+12,imgY+imgMaxH+14);
+doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(200,169,110);doc.text(ref.titulo,specX,ry);ry+=6;
+doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(190,185,175);
+const iL=doc.splitTextToSize(ref.intro,W-specX-20);doc.text(iL,specX,ry);ry+=iL.length*4+4;
+doc.setFontSize(8);doc.setTextColor(200,195,185);doc.text('Puntos Clave',specX,ry);ry+=5;
+ref.puntos.forEach(([t,d])=>{
+doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(200,169,110);
+doc.setFillColor(200,169,110);doc.circle(specX+1.5,ry-1,0.8,'F');doc.text(t+':',specX+5,ry);ry+=4;
+doc.setFont('helvetica','normal');doc.setTextColor(170,165,155);
+const dL=doc.splitTextToSize(d,W-specX-25);doc.text(dL,specX+5,ry);ry+=dL.length*3.5+3})}
+
+/* 9. Terms Footer */
+const tY=H-65;
+doc.setDrawColor(200,169,110);doc.setLineWidth(0.2);doc.line(20,tY-4,W-20,tY-4);
+doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(200,169,110);
+doc.text('FACTURACION ELECTRONICA',20,tY);
+doc.text('TIEMPO DE ENTREGA: 15 dias habiles aprox. Instalacion POR DEFINIR',20,tY+5);
+doc.text('CONDICIONES DE PAGO: 50% inicio produccion - 50% entrega',20,tY+10);
+
+/* 10. Closing */
+doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(200,169,110);
+doc.text('Esperamos su pronta respuesta. Sera un placer trabajar con ustedes!',20,tY+22);
+doc.setFont('helvetica','bold');doc.setFontSize(9);
+doc.text('Mateo Carmona Alzate',20,tY+30);
+doc.setFont('helvetica','normal');doc.text('ENEON CREATIVE S.A.S.',20,tY+35);
+
+/* 11. Bottom bar */
+const bY=H-12;
+doc.setFillColor(8,8,8);doc.rect(0,bY-6,W,18,'F');
+doc.setDrawColor(50,50,50);doc.setLineWidth(0.3);doc.line(0,bY-6,W,bY-6);
+doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(160,160,155);
+doc.text('@eneon.creative    +57 304 4258180',20,bY);
+doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(240,237,230);
+doc.text('ENEON',W-20,bY+1,{align:'right'});
+
+/* 12. Save */
+const safeProy=proyecto.replace(/[^a-zA-Z0-9]/g,'_').substring(0,30)||'cotizacion';
+doc.save('ENEON_'+safeProy+'_'+dateStr.replace(/\//g,'-')+'.pdf');}
+</script>
+</body>
+</html>
